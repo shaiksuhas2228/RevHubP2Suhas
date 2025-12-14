@@ -1,0 +1,49 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: notification-service
+  cloud:
+    consul:
+      host: 127.0.0.1
+      port: 8500
+      discovery:
+        enabled: false
+        service-name: ${spring.application.name}
+        health-check-path: /actuator/health
+        health-check-interval: 10s
+  data:
+    mongodb:
+      uri: mongodb://127.0.0.1:27017/revhub_notifications
+  kafka:
+    bootstrap-servers: 127.0.0.1:9092
+    properties:
+      reconnect.backoff.ms: 5000
+      reconnect.backoff.max.ms: 10000
+    listener:
+      concurrency: 1
+    consumer:
+      group-id: notification-group
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        max.block.ms: 2000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+  tracing:
+    enabled: false
+    sampling:
+      probability: 1.0
